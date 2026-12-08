@@ -156,6 +156,28 @@ tr.sel td { background: #EEF4FC; }
 .sw span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
 .sw.on span { left: 28px; }
 
+/* ===== หน้าต่างซ้อน (ฟอร์มเพิ่ม/แก้ไข/ยืนยันลบ) ===== */
+.modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(20,33,61,.45); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+.modal { width: 100%; max-width: 640px; background: #fff; border-radius: 16px; box-shadow: 0 16px 48px rgba(20,33,61,.3); display: flex; flex-direction: column; }
+.modal.narrow { max-width: 460px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #E6EAF0; }
+.modal-head h2 { margin: 0; font-size: 21px; }
+.modal-x { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #F1F3F7; font: inherit; font-size: 22px; cursor: pointer; color: var(--text); }
+.modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+.modal-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 22px; border-top: 1px solid #E6EAF0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.field-row > .field { flex: 1 1 220px; }
+.field-err { color: #A3121C; font-size: 15px; font-weight: 600; }
+.fld.bad { border-color: var(--red); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--blue); }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.inactive td { color: #8A94A3; }
+
 @media (max-width: 640px) {
   .shell-main { padding: 20px 16px 40px; }
+  .modal-back { padding: 0; }
+  .modal { border-radius: 0; min-height: 100%; }
 }

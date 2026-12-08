@@ -100,7 +100,7 @@ export default function Nav({ role = 'owner', active = 'home' }: { role?: Role; 
         <Link className={on('yearend')} href={R.yearEnd}><IconFileCheck />ปิดงบและสอบบัญชี</Link>
         <Link className={on('intake')} href={R.intake}><IconInbox />รับ-ส่งเอกสาร</Link>
         <Link className={on('clients')} href={R.clients}><IconUsers />รายชื่อลูกค้า</Link>
-        {role === 'owner' && <Link className={on('settings')} href={R.settings}><IconSettings />ตั้งค่าผู้ใช้และสิทธิ์</Link>}
+        {role === 'owner' && <Link className={on('settings')} href={R.settings}><IconSettings />ตั้งค่า</Link>}
       </nav>
       <div style={{ borderTop: '1px solid rgba(255,255,255,.25)', paddingTop: 10 }}>
         <Link className="nv" href={R.main}><IconLogout />เปลี่ยนตำแหน่ง / ออก</Link>

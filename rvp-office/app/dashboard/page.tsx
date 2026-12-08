@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import { R } from '@/lib/types';
+import { IconSettings } from '@/components/Icons';
 
 export const metadata: Metadata = { title: 'แดชบอร์ดเจ้าของ' };
 
@@ -37,7 +38,10 @@ export default function DashboardPage() {
           <h1>อรุณสวัสดิ์ น้องๆ</h1>
           <p>วันจันทร์ที่ 7 ธันวาคม 2569 · งานภาษีเดือน พ.ย. 2569 · ลูกค้าทั้งหมด 67 ราย</p>
         </div>
-        <Link className="btn w" href={R.monthly}>เปิดตารางงานรายเดือน</Link>
+        <div className="actions">
+          <Link className="btn w" href={R.monthly}>เปิดตารางงานรายเดือน</Link>
+          <Link className="btn w" href={R.settings}><IconSettings size={20} />ตั้งค่า</Link>
+        </div>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
