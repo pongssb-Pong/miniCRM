@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เนื้อหาหน้าแรกตามตำแหน่ง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.card{background:#fff;border:1px solid #DDE3EC;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;border:2px solid #104683;background:#104683;color:#fff;box-sizing:border-box;white-space:nowrap}
+.btn:hover{background:#0B3260;color:#fff}.btn.w{background:#fff;color:#104683}.btn.w:hover{background:#EEF3FA;color:#104683}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.s-ok{background:#E2F3E9;color:#17633F}.s-do{background:#E4ECF7;color:#104683}.s-wait{background:#FFF0CF;color:#7A4E00}.s-late{background:#FDE5E6;color:#A3121C}.s-none{background:#EEF0F3;color:#4F5866}
+.tab{flex:1 1 220px;text-align:left;padding:18px 20px;border:2px solid #DDE3EC;border-top-width:8px;border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:#14213D;display:flex;flex-direction:column;gap:2px}
+.tab.on{border-color:#104683;box-shadow:0 6px 18px rgba(16,70,131,.16)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px 18px;border-bottom:1px solid #E6EAF0}
+.row.dn{opacity:.55}
+.code{flex:0 0 auto;font-weight:700;font-size:14px;color:#104683;background:#E4ECF7;border-radius:8px;padding:4px 8px}
+.due-late{color:#A3121C;font-weight:600}
+</style>
+</helmet>
+<div style="box-sizing:border-box;width:100%;padding:28px 32px 48px;display:flex;flex-direction:column;gap:20px;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#14213D">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+    <div>
+      <h1 style="margin:0;font-size:30px">สวัสดี {{person}}</h1>
+      <p style="margin:4px 0 0;font-size:17px;color:#4F5866">วันจันทร์ที่ 7 ธันวาคม 2569 · {{roleLabel}}</p>
+    </div>
+    <a class="btn w" href="{{mainHref}}">{{mainLabel}}</a>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:#FDE5E6;color:#7D0E15">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <span style="flex:1 1 300px;font-size:16px"><b>ใกล้วันยื่นภาษี:</b> ภ.ง.ด.1, 3, 53 และ สปส. ครบกำหนด 15 ธ.ค. (อีก 8 วัน) · ภ.พ.30 ครบกำหนด 23 ธ.ค. (อีก 16 วัน)</span>
+    <a href="Monthly.dc.html" style="color:#7D0E15;font-weight:700">ดูตารางงาน</a>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:14px">
+    <button class="tab {{t.today}}" onClick="{{goToday}}" style="border-top-color:#104683">
+      <span style="font-size:17px;font-weight:600">งานของฉันวันนี้</span>
+      <span style="font-size:40px;font-weight:700;line-height:1.15">{{n.today}}</span>
+      <span style="font-size:14px;color:#4F5866">ครบกำหนดวันนี้หรือต้องทำต่อวันนี้</span>
+    </button>
+    <button class="tab {{t.late}}" onClick="{{goLate}}" style="border-top-color:#DA1921">
+      <span style="font-size:17px;font-weight:600">งานเลยกำหนด</span>
+      <span style="font-size:40px;font-weight:700;line-height:1.15;color:#A3121C">{{n.late}}</span>
+      <span style="font-size:14px;color:#4F5866">เลยวันเป้าหมายแล้ว ทำก่อน</span>
+    </button>
+    <button class="tab {{t.review}}" onClick="{{goReview}}" style="border-top-color:#C98A00">
+      <span style="font-size:17px;font-weight:600">งานรอตรวจ</span>
+      <span style="font-size:40px;font-weight:700;line-height:1.15">{{n.review}}</span>
+      <span style="font-size:14px;color:#4F5866">{{reviewHint}}</span>
+    </button>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <section class="card" style="flex:999 1 520px;min-width:0;overflow:hidden">
+      <h2 style="margin:0;padding:16px 18px;font-size:20px;border-bottom:1px solid #E6EAF0">{{listTitle}}</h2>
+      <sc-for list="{{tasks}}" as="x" hint-placeholder-count="4">
+        <div class="row {{x.dn}}">
+          <span class="code">{{x.code}}</span>
+          <div style="flex:1 1 260px;min-width:0">
+            <div style="font-weight:600;font-size:17px">{{x.title}}</div>
+            <div style="font-size:15px;color:#4F5866">{{x.client}} · <span class="{{x.dueCls}}">{{x.due}}</span></div>
+          </div>
+          <span class="st {{x.cls}}">{{x.status}}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="{{x.href}}">{{x.act}}</a>
+            <button class="btn w" onClick="{{x.toggle}}">{{x.doneLabel}}</button>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+    <aside class="card" style="flex:1 1 260px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-size:18px">ขั้นตอนที่ฉันรับผิดชอบ</h2>
+      <p style="margin:0;font-size:14px;color:#4F5866">ตาม FlowChart ของสำนักงาน</p>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+        <div style="display:flex;gap:10px;align-items:flex-start;font-size:15px"><span class="code">{{s.c}}</span><span>{{s.t}}</span></div>
+      </sc-for>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["admin","acc","lead","cpa"],"default":"admin"},"$preview":{"width":1180,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'today', done: {} }; }
+  renderVals() {
+    const role = this.props.role ?? 'admin';
+    const T = (tab, code, title, client, due, status, cls, act, href, late) => ({ tab, code, title, client, due, status, cls, act, href, late });
+    const D = {
+      admin: {
+        person: 'คุณมาลี', roleLabel: 'แอดมิน / แมสเซนเจอร์', mainHref: 'Intake.dc.html', mainLabel: '+ บันทึกรับ-ส่งเอกสาร', reviewHint: 'เอกสารเข้าใหม่ รอเทียบเช็คลิสต์',
+        steps: [['RV01', 'วางบิลค่าบริการรายเดือน'], ['RV02', 'ทวงเอกสาร ส่งเช็คลิสต์'], ['RV03', 'รับและลงทะเบียนเอกสาร'], ['RV09', 'ส่งยอดภาษีให้ลูกค้า'], ['RV10', 'ติดตามหลักฐานชำระภาษี'], ['RV11', 'เก็บแฟ้ม คืนเอกสาร'], ['RV12', 'ติดตามค่าบริการ'], ['RV13', 'วางบิลปิดงบ ขอเอกสารสิ้นปี'], ['RV17', 'ขอเอกสารเพิ่มตาม CPA'], ['RV19', 'ส่งงบให้ลูกค้าเซ็น'], ['RV22', 'ติดตามชำระ ปิดแฟ้มประจำปี']],
+        tasks: [
+          T('today', 'RV03', 'รับและลงทะเบียนเอกสาร เดือน พ.ย.', 'บจ. ทองดี เทรดดิ้ง', 'เป้าวันนี้ 7 ธ.ค.', 'รอเอกสาร', 's-wait', 'บันทึกรับเอกสาร', 'Intake.dc.html'),
+          T('today', 'RV03', 'รับเอกสารเพิ่ม (ยังขาด Statement)', 'หจก. รุ่งเรืองการช่าง', 'เป้าวันนี้ 7 ธ.ค.', 'เอกสารไม่ครบ', 's-wait', 'บันทึกรับเอกสาร', 'Intake.dc.html'),
+          T('today', 'RV02', 'เตือนส่งเอกสารครั้งที่ 2 ทาง LINE', 'ลูกค้า 14 รายที่ยังไม่ส่ง', 'วันนี้', 'รอเอกสาร', 's-wait', 'เปิดรายชื่อ', 'Monthly.dc.html'),
+          T('today', 'RV12', 'ติดตามค่าบริการเดือน ธ.ค.', 'บจ. สยามซอฟต์แวร์เฮาส์', 'ครบเครดิต 10 ธ.ค.', 'วางบิลแล้ว', 's-do', 'เปิดลูกค้า', 'ClientDetail.dc.html'),
+          T('today', 'RV19', 'ส่งงบให้ลูกค้าเซ็นและนัดประชุม', 'บจ. ภูผา คอนสตรัคชั่น', 'วันนี้', 'รอลูกค้าเซ็น', 's-wait', 'เปิดงานปิดงบ', 'YearEnd.dc.html'),
+          T('late', 'RV12', 'ค่าบริการ ต.ค. ค้างชำระ 37 วัน แจ้งเจ้าของแล้ว', 'บจ. นาคา โลจิสติกส์', 'เลยมา 37 วัน', 'ค้างชำระ', 's-late', 'เปิดลูกค้า', 'ClientDetail.dc.html', 1),
+          T('late', 'RV17', 'ขอเอกสารเพิ่มตามรายการที่ CPA ขอ', 'บจ. พรทิพย์ เคมีภัณฑ์', 'ครบ 5 วันทำการ 4 ธ.ค.', 'รอเอกสารเพิ่ม', 's-late', 'เปิดงานปิดงบ', 'YearEnd.dc.html', 1),
+          T('late', 'RV11', 'คืนเอกสารต้นฉบับเดือน ต.ค.', 'บจ. ฟ้าใส ฟู้ดส์', 'เป้า 30 พ.ย.', 'ยังไม่คืน', 's-late', 'บันทึกส่งเอกสาร', 'Intake.dc.html', 1),
+          T('review', 'RV03', 'Statement ธนาคาร พ.ย. เข้าทาง LINE', 'บจ. ทองดี เทรดดิ้ง', 'เข้ามา 10 นาทีที่แล้ว', 'รอตรวจรับ', 's-wait', 'ตรวจกับเช็คลิสต์', 'Intake.dc.html'),
+          T('review', 'RV03', 'ใบกำกับภาษีซื้อ 18 ใบ เข้าทางอีเมล', 'หจก. รุ่งเรืองการช่าง', 'เข้ามา 1 ชม.ที่แล้ว', 'รอตรวจรับ', 's-wait', 'ตรวจกับเช็คลิสต์', 'Intake.dc.html'),
+          T('review', 'RV10', 'หลักฐานชำระภาษี ภ.ง.ด.3, 53', 'บจ. ทะเลทอง ซีฟู้ด', 'เข้ามาเมื่อวาน', 'รอตรวจรับ', 's-wait', 'ตรวจหลักฐาน', 'Intake.dc.html')
+        ]
+      },
+      acc: {
+        person: 'คุณสมชาย', roleLabel: 'ผู้ทำบัญชี', mainHref: 'Monthly.dc.html', mainLabel: 'เปิดตารางงานรายเดือน', reviewHint: 'ส่งให้หัวหน้าทีมรีวิวแล้ว',
+        steps: [['RV04', 'บันทึกบัญชี'], ['RV05', 'ทำรายงานภาษีและร่างแบบ'], ['RV07', 'ยื่น ภ.ง.ด.1, 3, 53 และ สปส.'], ['RV08', 'ยื่น ภ.พ.30'], ['RV14', 'ปิดงบ ทำงบทดลอง'], ['RV20', 'ยื่นงบการเงิน DBD'], ['RV21', 'ยื่น ภ.ง.ด.50']],
+        tasks: [
+          T('today', 'RV05', 'แก้ร่าง ภ.พ.30 ตามที่หัวหน้าทีมส่งกลับ', 'บจ. ฟ้าใส ฟู้ดส์', 'เป้า 11 ธ.ค.', 'ต้องแก้ไข', 's-late', 'เปิดงาน', 'Monthly.dc.html'),
+          T('today', 'RV04', 'บันทึกบัญชี เดือน พ.ย.', 'บจ. สยามซอฟต์แวร์เฮาส์', 'เป้า 10 ธ.ค.', 'กำลังทำ', 's-do', 'เปิดงาน', 'Monthly.dc.html'),
+          T('today', 'RV04', 'บันทึกบัญชี เดือน พ.ย.', 'บจ. ดาวเหนือ การเกษตร', 'เป้า 10 ธ.ค.', 'กำลังทำ', 's-do', 'เปิดงาน', 'Monthly.dc.html'),
+          T('today', 'RV07', 'ยื่น ภ.ง.ด.3, 53 และ สปส.', 'บจ. เจริญยนต์ ออโต้', 'เป้า 13 ธ.ค.', 'พร้อมยื่น', 's-do', 'เปิดงาน', 'Monthly.dc.html'),
+          T('late', 'RV14', 'ปิดงบ ทำงบทดลอง รอบ 30 ก.ย. 69', 'บจ. มณีรัตน์ จิวเวลรี่', 'เป้า 30 พ.ย.', 'กำลังปิดงบ', 's-late', 'เปิดงานปิดงบ', 'YearEnd.dc.html', 1),
+          T('late', 'RV04', 'บันทึกบัญชีเดือน ต.ค. (ค้างจากเดือนก่อน)', 'บจ. ใบเตย ดีไซน์', 'เป้า 10 พ.ย.', 'เอกสารไม่ครบ', 's-late', 'เปิดงาน', 'Monthly.dc.html', 1),
+          T('review', 'RV06', 'ร่าง ภ.พ.30 และ ภ.ง.ด.53 เดือน พ.ย.', 'บจ. นาคา โลจิสติกส์', 'ส่งรีวิว 6 ธ.ค.', 'รอรีวิว', 's-wait', 'ดูสถานะ', 'Monthly.dc.html'),
+          T('review', 'RV15', 'ร่างงบการเงิน รอบ 30 ก.ย. 69', 'บจ. ศรีสยาม พลาสติก', 'ส่งอนุมัติ 5 ธ.ค.', 'รออนุมัติงบ', 's-wait', 'ดูสถานะ', 'YearEnd.dc.html')
+        ]
+      },
+      lead: {
+        person: 'คุณอรุณ', roleLabel: 'หัวหน้าทีม', mainHref: 'Monthly.dc.html', mainLabel: 'เปิดตารางงานรายเดือน', reviewHint: 'ผู้ทำบัญชีส่งมาให้รีวิว / อนุมัติ',
+        steps: [['RV06', 'รีวิวภาษี ผ่าน หรือ ส่งกลับแก้ RV05'], ['RV15', 'ตรวจและอนุมัติงบ หรือ ส่งกลับ RV14']],
+        tasks: [
+          T('today', 'RV06', 'รีวิวร่าง ภ.พ.30 และ ภ.ง.ด.53', 'บจ. นาคา โลจิสติกส์', 'เป้า 12 ธ.ค.', 'รอรีวิว', 's-wait', 'เปิดรีวิว', 'Monthly.dc.html'),
+          T('today', 'RV06', 'รีวิวร่างแบบภาษีเดือน พ.ย.', 'บจ. แสงทอง การพิมพ์', 'เป้า 12 ธ.ค.', 'รอรีวิว', 's-wait', 'เปิดรีวิว', 'Monthly.dc.html'),
+          T('today', 'RV15', 'ตรวจและอนุมัติงบ รอบ 30 ก.ย. 69', 'บจ. ศรีสยาม พลาสติก', 'เป้า 15 ธ.ค.', 'รออนุมัติงบ', 's-wait', 'เปิดงบ', 'YearEnd.dc.html'),
+          T('today', 'RV03', 'ตามลูกค้าที่เอกสารไม่ครบ (แจ้งเตือนวันที่ 8)', 'ลูกค้า 6 ราย', 'พรุ่งนี้ 8 ธ.ค.', 'เอกสารไม่ครบ', 's-wait', 'เปิดรายชื่อ', 'Monthly.dc.html'),
+          T('late', 'RV15', 'อนุมัติงบ รอบ 30 ก.ย. 69', 'บจ. โชคชัย อะโกร', 'เป้า 30 พ.ย.', 'รออนุมัติงบ', 's-late', 'เปิดงบ', 'YearEnd.dc.html', 1),
+          T('late', 'RV04', 'งานบันทึกบัญชีของทีมที่เลยเป้า', 'ผู้ทำบัญชี 2 คน · 3 ราย', 'เป้า 10 พ.ย.', 'เลยกำหนด', 's-late', 'ดูงานทีม', 'Monthly.dc.html', 1),
+          T('review', 'RV06', 'ร่าง ภ.พ.30 และ ภ.ง.ด.53', 'บจ. นาคา โลจิสติกส์ · จากคุณสมชาย', 'ส่งมา 6 ธ.ค.', 'รอรีวิว', 's-wait', 'เปิดรีวิว', 'Monthly.dc.html'),
+          T('review', 'RV06', 'ร่างแบบภาษีเดือน พ.ย.', 'บจ. แสงทอง การพิมพ์ · จากคุณวิภา', 'ส่งมา 6 ธ.ค.', 'รอรีวิว', 's-wait', 'เปิดรีวิว', 'Monthly.dc.html'),
+          T('review', 'RV15', 'ร่างงบการเงิน', 'บจ. ศรีสยาม พลาสติก · จากคุณสมชาย', 'ส่งมา 5 ธ.ค.', 'รออนุมัติงบ', 's-wait', 'เปิดงบ', 'YearEnd.dc.html'),
+          T('review', 'RV15', 'ร่างงบการเงิน', 'บจ. โชคชัย อะโกร · จากคุณวิภา', 'ส่งมา 28 พ.ย.', 'รออนุมัติงบ', 's-late', 'เปิดงบ', 'YearEnd.dc.html', 1)
+        ]
+      },
+      cpa: {
+        person: 'คุณประเสริฐ', roleLabel: 'ผู้สอบบัญชี (CPA)', mainHref: 'YearEnd.dc.html', mainLabel: 'เปิดงานปิดงบและสอบบัญชี', reviewHint: 'งบอนุมัติแล้ว รอเริ่มตรวจสอบ',
+        steps: [['RV16', 'ตรวจสอบบัญชี ขอเอกสารเพิ่ม หรือ แจ้งรายการปรับปรุง'], ['RV18', 'ลงนามรายงานผู้สอบบัญชี']],
+        tasks: [
+          T('today', 'RV16', 'ตรวจสอบบัญชี รอบ 30 ก.ย. 69', 'บจ. เจริญยนต์ ออโต้', 'คิว ธ.ค.', 'กำลังตรวจสอบ', 's-do', 'เปิดงาน', 'YearEnd.dc.html'),
+          T('today', 'RV18', 'ลงนามรายงานผู้สอบบัญชี', 'บจ. กรีนวัลเลย์ รีสอร์ท', 'เป้า 10 ธ.ค.', 'รอ CPA ลงนาม', 's-wait', 'เปิดงาน', 'YearEnd.dc.html'),
+          T('late', 'RV16', 'ตรวจสอบค้าง รอเอกสารเพิ่มจากลูกค้า', 'บจ. พรทิพย์ เคมีภัณฑ์', 'เป้า 30 พ.ย.', 'รอเอกสารเพิ่ม', 's-late', 'เปิดงาน', 'YearEnd.dc.html', 1),
+          T('review', 'RV16', 'งบอนุมัติแล้ว รอเริ่มตรวจสอบ', 'บจ. วังน้ำเย็น ฟาร์ม', 'อนุมัติ 4 ธ.ค.', 'รอตรวจสอบ', 's-wait', 'เริ่มตรวจ', 'YearEnd.dc.html'),
+          T('review', 'RV16', 'ได้รับเอกสารเพิ่มแล้ว ตรวจต่อ', 'บจ. เจริญยนต์ ออโต้', 'เข้ามา 5 ธ.ค.', 'รอตรวจต่อ', 's-wait', 'เปิดงาน', 'YearEnd.dc.html')
+        ]
+      }
+    }[role] || {};
+    const tab = this.state.tab;
+    const done = this.state.done;
+    const all = (D.tasks || []).map((x, i) => {
+      const k = role + i; const isDone = !!done[k];
+      return { ...x, dn: isDone ? 'dn' : '', dueCls: x.late ? 'due-late' : '',
+        status: isDone ? 'เสร็จแล้ว' : x.status, cls: isDone ? 's-ok' : x.cls,
+        doneLabel: isDone ? 'ยกเลิก' : 'ทำเสร็จ',
+        toggle: () => this.setState({ done: { ...this.state.done, [k]: !isDone } }) };
+    });
+    const cnt = (t) => all.filter(x => x.tab === t && !x.dn).length;
+    const titles = { today: 'งานของฉันวันนี้', late: 'งานเลยกำหนด', review: 'งานรอตรวจ' };
+    return {
+      person: D.person, roleLabel: D.roleLabel, mainHref: D.mainHref, mainLabel: D.mainLabel, reviewHint: D.reviewHint,
+      steps: (D.steps || []).map(s => ({ c: s[0], t: s[1] })),
+      tasks: all.filter(x => x.tab === tab),
+      listTitle: titles[tab],
+      n: { today: cnt('today'), late: cnt('late'), review: cnt('review') },
+      t: { today: tab === 'today' ? 'on' : '', late: tab === 'late' ? 'on' : '', review: tab === 'review' ? 'on' : '' },
+      goToday: () => this.setState({ tab: 'today' }), goLate: () => this.setState({ tab: 'late' }), goReview: () => this.setState({ tab: 'review' })
+    };
+  }
+}
+</script>
+</body>
+</html>

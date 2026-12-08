@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หน้าแรก · หัวหน้าทีม</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#14213D;background:#F3F5F9}
+a{color:#104683}a:hover{color:#0B3260}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;background:#F3F5F9">
+  <div style="flex:1 1 248px;background:#104683"><dc-import name="Nav" active="home" role="lead" hint-size="100%,900px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0"><dc-import name="HomeBody" role="lead" hint-size="100%,1000px"></dc-import></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

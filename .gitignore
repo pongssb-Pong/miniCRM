@@ -1,0 +1,18 @@
+# แพ็กเกจและไฟล์ build (สร้างใหม่ได้ด้วย npm install / npm run build)
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# ความลับและค่าตั้งเฉพาะเครื่อง ห้าม commit
+.env
+.env*.local
+.claude/settings.local.json
+
+# log และไฟล์ระบบ
+npm-debug.log*
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store

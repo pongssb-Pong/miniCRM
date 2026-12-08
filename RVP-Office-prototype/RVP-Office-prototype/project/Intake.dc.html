@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ฟอร์มรับ-ส่งเอกสาร</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#14213D;background:#F3F5F9}
+a{color:#104683}a:hover{color:#0B3260}
+.card{background:#fff;border:1px solid #DDE3EC;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none;border:2px solid #104683;background:#104683;color:#fff;box-sizing:border-box}
+.btn:hover{background:#0B3260;color:#fff}.btn.w{background:#fff;color:#104683}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.s-ok{background:#E2F3E9;color:#17633F}.s-do{background:#E4ECF7;color:#104683}.s-wait{background:#FFF0CF;color:#7A4E00}.s-late{background:#FDE5E6;color:#A3121C}
+.num{flex:0 0 32px;height:32px;border-radius:50%;background:#104683;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.big{flex:1 1 200px;min-height:64px;border-radius:12px;border:2px solid #C9D2DE;background:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;color:#14213D}
+.big.on{border-color:#104683;background:#104683;color:#fff}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:2px solid #DDE3EC;background:#fff;font:inherit;font-size:16px;cursor:pointer;color:#14213D;box-sizing:border-box}
+.opt.on{border-color:#104683;background:#EEF4FC}
+.ch{min-height:48px;padding:0 18px;border-radius:999px;border:2px solid #C9D2DE;background:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;color:#14213D}
+.ch.on{border-color:#104683;background:#104683;color:#fff}
+.box{flex:0 0 26px;height:26px;border-radius:6px;border:2px solid #8A94A3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;color:#fff}
+.opt.on .box{background:#104683;border-color:#104683}
+.fld{min-height:48px;width:100%;box-sizing:border-box;padding:0 12px;border-radius:10px;border:2px solid #C9D2DE;font:inherit;font-size:17px;background:#fff;color:#14213D}
+label{font-weight:600;font-size:16px}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh">
+  <div style="flex:1 1 248px;background:#104683"><dc-import name="Nav" active="intake" role="admin" hint-size="100%,900px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:18px">
+    <div>
+      <h1 style="margin:0;font-size:30px">รับ-ส่งเอกสาร</h1>
+      <p style="margin:4px 0 0;font-size:17px;color:#4F5866">บันทึกทุกครั้งที่มีเอกสารเข้าหรือออก ทำตามข้อ 1 ถึง 5 แล้วกดบันทึก</p>
+    </div>
+
+    <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:#E2F3E9;color:#17633F">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        <span style="flex:1 1 300px;font-size:17px"><b>บันทึกแล้ว</b> · {{lastMsg}}</span>
+        <a href="Monthly.dc.html" style="color:#17633F;font-weight:700">ดูในตารางงาน</a>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <section class="card" style="flex:999 1 560px;min-width:0;padding:22px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="num">1</span><span style="font-size:19px;font-weight:700">เอกสารเข้า หรือ ออก?</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <button class="big {{d.in}}" onClick="{{dirIn}}">รับเอกสารเข้า (จากลูกค้า)</button>
+            <button class="big {{d.out}}" onClick="{{dirOut}}">ส่งเอกสารออก (ให้ลูกค้า)</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="num">2</span><label for="cl" style="font-size:19px;font-weight:700">ลูกค้า</label></div>
+          <select id="cl" class="fld" value="{{client}}" onChange="{{onClient}}">
+            <sc-for list="{{clients}}" as="c" hint-placeholder-count="6"><option value="{{c}}">{{c}}</option></sc-for>
+          </select>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="num">3</span><span style="font-size:19px;font-weight:700">เป็นเอกสารของขั้นตอนไหน</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px">
+            <sc-for list="{{stepOpts}}" as="s" hint-placeholder-count="6">
+              <button class="opt {{s.on}}" onClick="{{s.pick}}"><b style="color:#104683">{{s.c}}</b><span>{{s.t}}</span></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="num">4</span><span style="font-size:19px;font-weight:700">ช่องทาง</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{channels}}" as="h" hint-placeholder-count="5"><button class="ch {{h.on}}" onClick="{{h.pick}}">{{h.t}}</button></sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="num">5</span><span style="font-size:19px;font-weight:700">ติ๊กเอกสารที่{{verb}}จริง</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+              <button class="opt {{it.on}}" onClick="{{it.toggle}}" aria-pressed="{{it.pressed}}">
+                <span class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>
+                <span>{{it.t}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:16px">
+            <span>ครบ <b>{{got}}</b> จาก {{total}} รายการ</span>
+            <span>สถานะหลังบันทึก:</span><span class="st {{resCls}}">{{result}}</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:16px">
+          <div style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px">
+            <label for="dt">วันที่</label>
+            <input id="dt" class="fld" type="date" value="2026-12-07">
+          </div>
+          <div style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px">
+            <span style="font-weight:600">ไฟล์สแกน (เก็บเข้า Google Drive)</span>
+            <button class="btn w" onClick="{{attach}}" style="min-height:48px">{{fileLabel}}</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="nt">หมายเหตุ (ถ้ามี)</label>
+          <textarea id="nt" class="fld" rows="2" value="{{note}}" onChange="{{onNote}}" placeholder="เช่น ยังขาด Statement บัญชีที่ 2" style="padding:10px 12px;min-height:72px"></textarea>
+        </div>
+        <sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="color:#A3121C;font-weight:600">{{err}}</div></sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button class="btn" onClick="{{save}}" style="min-width:200px">บันทึก</button>
+          <button class="btn w" onClick="{{reset}}">ล้างฟอร์ม</button>
+        </div>
+      </section>
+
+      <aside class="card" style="flex:1 1 320px;padding:18px;display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:19px">บันทึกวันนี้</h2>
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="3">
+          <div style="padding:10px 0;border-bottom:1px solid #E6EAF0;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#4F5866"><span>{{l.time}} · {{l.dir}} · {{l.ch}}</span><b style="color:#104683">{{l.c}}</b></div>
+            <div style="font-weight:600">{{l.client}}</div>
+            <div style="font-size:14px;color:#4F5866">{{l.what}}</div>
+            <span class="st {{l.cls}}" style="align-self:flex-start">{{l.res}}</span>
+          </div>
+        </sc-for>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { dir: 'in', client: 'บจ. ทองดี เทรดดิ้ง', step: 'RV03', ch: 'LINE', checks: {}, note: '', file: false, saved: false, lastMsg: '', err: '',
+      log: [
+        { time: '09:12', dir: 'รับเข้า', ch: 'LINE', c: 'RV03', client: 'บจ. ทองดี เทรดดิ้ง', what: 'Statement ธนาคาร (1 จาก 5 รายการ)', res: 'เอกสารไม่ครบ', cls: 's-wait' },
+        { time: '08:40', dir: 'ส่งออก', ch: 'แมสเซนเจอร์', c: 'RV11', client: 'บจ. ฟ้าใส ฟู้ดส์', what: 'คืนเอกสารต้นฉบับเดือน ต.ค.', res: 'ปิดแฟ้มแล้ว', cls: 's-ok' },
+        { time: '08:15', dir: 'รับเข้า', ch: 'LINE', c: 'RV10', client: 'บจ. ทะเลทอง ซีฟู้ด', what: 'หลักฐานชำระ ภ.ง.ด.3, 53', res: 'ลูกค้าชำระภาษีแล้ว', cls: 's-ok' }
+      ] };
+  }
+  renderVals() {
+    const S = this.state;
+    const IN = [
+      ['RV03', 'เอกสารรายเดือน (ภาษีซื้อ-ขาย Statement ใบสำคัญจ่าย)', ['ใบกำกับภาษีซื้อ', 'ใบกำกับภาษีขาย', 'Statement ธนาคาร', 'ใบสำคัญจ่าย', 'รายการเงินเดือน (สปส.)'], 'เอกสารครบ', 'เอกสารไม่ครบ'],
+      ['RV10', 'หลักฐานการชำระภาษีรายเดือน', ['หลักฐานชำระ ภ.ง.ด.1', 'หลักฐานชำระ ภ.ง.ด.3, 53', 'หลักฐานชำระ สปส.1-10', 'หลักฐานชำระ ภ.พ.30'], 'ลูกค้าชำระภาษีแล้ว', 'ชำระบางแบบ'],
+      ['RV13', 'เอกสารสิ้นปี', ['Statement เดือน ธ.ค.', 'ยอดสินค้าคงเหลือ', 'สัญญาและเอกสารสำคัญ'], 'ได้เอกสารสิ้นปีครบ', 'รอเอกสารสิ้นปี'],
+      ['RV17', 'เอกสารเพิ่มที่ CPA ขอ', ['หนังสือยืนยันยอดธนาคาร', 'รายละเอียดลูกหนี้คงค้าง', 'สัญญาเช่า'], 'ได้รับเอกสารเพิ่ม', 'รอเอกสารเพิ่ม'],
+      ['RV19', 'งบที่ลูกค้าเซ็น และรายงานการประชุม', ['งบการเงินที่กรรมการเซ็น', 'รายงานการประชุมผู้ถือหุ้น'], 'ลูกค้าเซ็นงบแล้ว', 'รอลูกค้าเซ็น'],
+      ['RV22', 'หลักฐานชำระ ภ.ง.ด.50 และค่าบริการ', ['หลักฐานชำระ ภ.ง.ด.50', 'หลักฐานชำระค่าบริการงวดสุดท้าย'], 'ปิดงานประจำปี', 'รอชำระ']
+    ];
+    const OUT = [
+      ['RV01', 'ใบแจ้งหนี้ค่าบริการรายเดือน', ['ใบแจ้งหนี้ค่าบริการ'], 'วางบิลแล้ว', 'ยังไม่วางบิล'],
+      ['RV02', 'เช็คลิสต์เอกสารที่ลูกค้าต้องส่ง', ['เช็คลิสต์เอกสารเดือนนี้'], 'รอเอกสาร', 'ยังไม่ส่ง'],
+      ['RV09', 'สรุปยอดภาษีและใบแจ้งยอดชำระ', ['สรุปยอดภาษี', 'ใบแจ้งยอดชำระ ภ.ง.ด./สปส. (ภายใน 15 ธ.ค.)', 'ใบแจ้งยอดชำระ ภ.พ.30 (ภายใน 23 ธ.ค.)'], 'รอลูกค้าชำระภาษี', 'ส่งบางส่วน'],
+      ['RV11', 'คืนเอกสารต้นฉบับ', ['ใบกำกับภาษีต้นฉบับ', 'ใบสำคัญจ่าย', 'เอกสารอื่น ๆ'], 'ปิดแฟ้มแล้ว', 'คืนบางส่วน'],
+      ['RV12', 'ใบเสร็จรับเงินค่าบริการ', ['ใบเสร็จรับเงิน'], 'ชำระค่าบริการแล้ว', 'ยังไม่ส่ง'],
+      ['RV13', 'ใบแจ้งหนี้ค่าปิดงบงวดแรก และรายการเอกสารสิ้นปี', ['ใบแจ้งหนี้ค่าปิดงบและสอบบัญชี', 'รายการเอกสารสิ้นปี'], 'รอเอกสารสิ้นปี', 'ส่งบางส่วน'],
+      ['RV17', 'รายการเอกสารที่ CPA ขอเพิ่ม', ['รายการเอกสารที่ขอเพิ่ม'], 'รอเอกสารเพิ่ม', 'ยังไม่ส่ง'],
+      ['RV19', 'งบการเงินให้ลูกค้าเซ็น', ['งบการเงินและรายงานผู้สอบบัญชี', 'แบบรายงานการประชุมผู้ถือหุ้น'], 'รอลูกค้าเซ็น', 'ส่งบางส่วน'],
+      ['RV21', 'แบบ ภ.ง.ด.50 และใบแจ้งยอดชำระ', ['แบบ ภ.ง.ด.50', 'ใบแจ้งยอดชำระ'], 'ยื่น ภ.ง.ด.50 แล้ว', 'ส่งบางส่วน']
+    ];
+    const L = S.dir === 'in' ? IN : OUT;
+    const cur = L.find(x => x[0] === S.step) || L[0];
+    const items = cur[2].map((t, i) => { const on = !!S.checks[i]; return { t, on: on ? 'on' : '', pressed: on ? 'true' : 'false', toggle: () => this.setState({ checks: { ...S.checks, [i]: !on }, saved: false }) }; });
+    const got = items.filter(x => x.on).length, total = items.length, full = got === total;
+    const result = got === 0 ? 'ยังไม่ได้ติ๊ก' : full ? cur[3] : cur[4];
+    const resCls = got === 0 ? 's-do' : full ? 's-ok' : 's-wait';
+    const fresh = { checks: {}, saved: false, err: '' };
+    const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    return {
+      d: { in: S.dir === 'in' ? 'on' : '', out: S.dir === 'out' ? 'on' : '' },
+      dirIn: () => this.setState({ dir: 'in', step: 'RV03', ...fresh }), dirOut: () => this.setState({ dir: 'out', step: 'RV09', ...fresh }),
+      verb: S.dir === 'in' ? 'ได้รับ' : 'ส่ง',
+      clients: ['บจ. ทองดี เทรดดิ้ง', 'บจ. ฟ้าใส ฟู้ดส์', 'หจก. รุ่งเรืองการช่าง', 'บจ. นาคา โลจิสติกส์', 'บจ. ใบเตย ดีไซน์', 'บจ. สยามซอฟต์แวร์เฮาส์', 'บจ. พรทิพย์ เคมีภัณฑ์', 'บจ. ภูผา คอนสตรัคชั่น', 'บจ. ทะเลทอง ซีฟู้ด'],
+      client: S.client, onClient: (e) => this.setState({ client: e.target.value, saved: false }),
+      stepOpts: L.map(x => ({ c: x[0], t: x[1], on: x[0] === cur[0] ? 'on' : '', pick: () => this.setState({ step: x[0], ...fresh }) })),
+      channels: ['LINE', 'อีเมล', 'ไปรษณีย์', 'แมสเซนเจอร์', 'ลูกค้ามาส่งเอง'].map(t => ({ t, on: S.ch === t ? 'on' : '', pick: () => this.setState({ ch: t }) })),
+      items, got, total, result, resCls,
+      fileLabel: S.file ? 'แนบแล้ว: scan_เอกสาร.pdf (กดเพื่อลบ)' : 'เลือกไฟล์สแกน',
+      attach: () => this.setState({ file: !S.file }),
+      note: S.note, onNote: (e) => this.setState({ note: e.target.value }),
+      err: S.err, hasErr: !!S.err, saved: S.saved, lastMsg: S.lastMsg,
+      save: () => {
+        if (!got) { this.setState({ err: 'กรุณาติ๊กเอกสารอย่างน้อย 1 รายการในข้อ 5' }); return; }
+        const what = cur[2].filter((_, i) => S.checks[i]).join(', ') + ' (' + got + ' จาก ' + total + ' รายการ)';
+        const entry = { time: now(), dir: S.dir === 'in' ? 'รับเข้า' : 'ส่งออก', ch: S.ch, c: cur[0], client: S.client, what, res: result, cls: resCls };
+        this.setState({ log: [entry, ...S.log], checks: {}, note: '', file: false, err: '', saved: true, lastMsg: S.client + ' · ' + cur[0] + ' · สถานะเป็น “' + result + '”' });
+      },
+      reset: () => this.setState({ ...fresh, note: '', file: false }),
+      log: S.log
+    };
+  }
+}
+</script>
+</body>
+</html>

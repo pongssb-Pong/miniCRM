@@ -1,0 +1,6 @@
+# เก็บไฟล์ข้อความเป็น LF ทุกเครื่อง (ไฟล์ในโปรเจกต์เป็น LF อยู่แล้ว)
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.jpg binary
+*.pdf binary

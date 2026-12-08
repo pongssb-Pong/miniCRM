@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เมนูซ้ายและการแจ้งเตือน</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.nv{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:10px;color:#fff;text-decoration:none;font-size:16px;font-weight:500}
+.nv:hover{background:rgba(255,255,255,.14);color:#fff}
+.nv.on{background:#fff;color:#104683;font-weight:700}
+.nt{display:block;padding:12px 14px;border-bottom:1px solid #E6EAF0;text-decoration:none;color:#14213D}
+.nt.u{background:#F4F8FE}
+.nt:hover{background:#F5F8FD;color:#14213D}
+.tg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600}
+.t-doc{background:#E4ECF7;color:#104683}.t-rev{background:#FFF0CF;color:#7A4E00}.t-due{background:#FDE5E6;color:#A3121C}
+.fc{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid #C9D2DE;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:#14213D}
+.fc.on{background:#104683;border-color:#104683;color:#fff}
+</style>
+</helmet>
+<div style="position:relative;box-sizing:border-box;width:100%;min-height:100%;background:#104683;color:#fff;padding:20px 14px 28px;display:flex;flex-direction:column;gap:14px;font-family:'IBM Plex Sans Thai',system-ui,sans-serif">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 6px">
+    <div style="flex:0 0 44px;height:44px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#104683;font-size:14px;border-bottom:4px solid #DA1921;box-sizing:border-box">RVP</div>
+    <div style="min-width:0"><div style="font-weight:700;font-size:18px">RVP Office</div><div style="font-size:12px">อาร์วีพี แอ็คเค้าท์ แอนด์ ซิสเต็ม</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 10px 10px 12px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px">เข้าใช้ในตำแหน่ง</div>
+      <div style="font-weight:700;font-size:15px">{{roleLabel}}</div>
+      <div style="font-size:13px">{{person}}</div>
+    </div>
+    <button aria-label="การแจ้งเตือน" onClick="{{toggleBell}}" style="position:relative;flex:0 0 48px;height:48px;border-radius:12px;border:0;background:#fff;color:#104683;cursor:pointer;display:flex;align-items:center;justify-content:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}">
+        <span style="position:absolute;top:-6px;right:-6px;background:#DA1921;color:#fff;font-size:13px;font-weight:700;min-width:24px;height:24px;padding:0 4px;box-sizing:border-box;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px solid #104683">{{unread}}</span>
+      </sc-if>
+    </button>
+  </div>
+
+  <sc-if value="{{bellOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;top:150px;left:14px;width:380px;max-width:calc(100vw - 28px);z-index:30;background:#fff;color:#14213D;border-radius:14px;box-shadow:0 12px 40px rgba(20,33,61,.28);overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px">
+        <div style="font-weight:700;font-size:18px">การแจ้งเตือน</div>
+        <div style="display:flex;gap:6px">
+          <button onClick="{{readAll}}" style="min-height:36px;padding:0 10px;border:0;background:none;color:#104683;font:inherit;font-weight:600;cursor:pointer">อ่านทั้งหมด</button>
+          <button aria-label="ปิด" onClick="{{toggleBell}}" style="width:36px;height:36px;border:0;background:#F1F3F7;border-radius:8px;cursor:pointer;color:#14213D;font:inherit;font-size:18px">×</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px">
+        <button class="fc {{f.all}}" onClick="{{fAll}}">ทั้งหมด</button>
+        <button class="fc {{f.doc}}" onClick="{{fDoc}}">เอกสารเข้า</button>
+        <button class="fc {{f.rev}}" onClick="{{fRev}}">งานรอรีวิว</button>
+        <button class="fc {{f.due}}" onClick="{{fDue}}">ใกล้วันยื่นภาษี</button>
+      </div>
+      <div style="max-height:420px;overflow:auto;border-top:1px solid #E6EAF0">
+        <sc-for list="{{items}}" as="n" hint-placeholder-count="4">
+          <a class="nt {{n.u}}" href="{{n.href}}">
+            <span style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="tg {{n.cls}}">{{n.tag}}</span><span style="font-size:13px;color:#4F5866">{{n.time}}</span></span>
+            <span style="display:block;font-weight:600;font-size:15px;margin-top:6px">{{n.title}}</span>
+            <span style="display:block;font-size:14px;color:#4F5866">{{n.sub}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <nav aria-label="เมนูหลัก" style="display:flex;flex-direction:column;gap:4px">
+    <sc-if value="{{showHome}}" hint-placeholder-val="{{ true }}">
+      <a class="nv {{c.home}}" href="{{homeHref}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรกของฉัน</a>
+    </sc-if>
+    <sc-if value="{{showDash}}" hint-placeholder-val="{{ true }}">
+      <a class="nv {{c.dash}}" href="Dashboard.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>แดชบอร์ดเจ้าของ</a>
+    </sc-if>
+    <a class="nv {{c.monthly}}" href="Monthly.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h2M14 13h2M8 17h2M14 17h2"/></svg>ตารางงานรายเดือน</a>
+    <a class="nv {{c.yearend}}" href="YearEnd.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg>ปิดงบและสอบบัญชี</a>
+    <a class="nv {{c.intake}}" href="Intake.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></svg>รับ-ส่งเอกสาร</a>
+    <a class="nv {{c.clients}}" href="Clients.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg>รายชื่อลูกค้า</a>
+    <sc-if value="{{showSettings}}" hint-placeholder-val="{{ true }}">
+      <a class="nv {{c.settings}}" href="Settings.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>ตั้งค่าผู้ใช้และสิทธิ์</a>
+    </sc-if>
+  </nav>
+  <div style="border-top:1px solid rgba(255,255,255,.25);padding-top:10px">
+    <a class="nv" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg>เปลี่ยนตำแหน่ง / ออก</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","dash","monthly","yearend","intake","clients","settings"],"default":"home"},"role":{"editor":"enum","options":["owner","admin","acc","lead","cpa"],"default":"owner"},"$preview":{"width":260,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: false, read: false, filter: 'all' }; }
+  renderVals() {
+    const role = this.props.role ?? 'owner';
+    const active = this.props.active ?? 'home';
+    const R = {
+      owner: ['เจ้าของสำนักงาน', 'คุณรัชนี (สมมติ)', 'Dashboard.dc.html'],
+      admin: ['แอดมิน / แมสเซนเจอร์', 'คุณมาลี (สมมติ)', 'HomeAdmin.dc.html'],
+      acc: ['ผู้ทำบัญชี', 'คุณสมชาย (สมมติ)', 'HomeAccountant.dc.html'],
+      lead: ['หัวหน้าทีม', 'คุณอรุณ (สมมติ)', 'HomeLead.dc.html'],
+      cpa: ['ผู้สอบบัญชี (CPA)', 'คุณประเสริฐ (สมมติ)', 'HomeCPA.dc.html']
+    }[role] || ['เจ้าของสำนักงาน', 'คุณรัชนี (สมมติ)', 'Dashboard.dc.html'];
+    const all = [
+      { k: 'doc', tag: 'เอกสารเข้า', title: 'Statement ธนาคาร เดือน พ.ย.', sub: 'บจ. ทองดี เทรดดิ้ง · ทาง LINE · RV03', time: '10 นาทีที่แล้ว', href: 'Intake.dc.html' },
+      { k: 'due', tag: 'ใกล้วันยื่นภาษี', title: 'อีก 8 วัน ครบกำหนด ภ.ง.ด.1, 3, 53 และ สปส. (15 ธ.ค.)', sub: '61 รายยังไม่ยื่น · RV07', time: 'วันนี้ 08:00', href: 'Monthly.dc.html' },
+      { k: 'rev', tag: 'งานรอรีวิว', title: 'ร่าง ภ.พ.30 และ ภ.ง.ด.53 เดือน พ.ย.', sub: 'บจ. นาคา โลจิสติกส์ · ส่งโดยคุณสมชาย · RV06', time: '35 นาทีที่แล้ว', href: 'Monthly.dc.html' },
+      { k: 'doc', tag: 'เอกสารเข้า', title: 'ใบกำกับภาษีซื้อ 18 ใบ', sub: 'หจก. รุ่งเรืองการช่าง · ทางอีเมล · RV03', time: '1 ชม.ที่แล้ว', href: 'Intake.dc.html' },
+      { k: 'rev', tag: 'งานรอรีวิว', title: 'ร่างงบการเงิน รอบ 30 ก.ย. 69 รออนุมัติ', sub: 'บจ. ศรีสยาม พลาสติก · RV15', time: 'เมื่อวาน', href: 'YearEnd.dc.html' },
+      { k: 'doc', tag: 'เอกสารเข้า', title: 'วันนี้ครบเป้ารับเอกสาร (RV03)', sub: '14 รายยังไม่ส่งเอกสารเดือน พ.ย.', time: 'วันนี้ 08:00', href: 'Monthly.dc.html' },
+      { k: 'due', tag: 'ใกล้วันยื่นภาษี', title: 'อีก 16 วัน ครบกำหนด ภ.พ.30 (23 ธ.ค.)', sub: '55 รายยังไม่ยื่น · RV08', time: 'วันนี้ 08:00', href: 'Monthly.dc.html' }
+    ];
+    const f = this.state.filter;
+    const cls = { doc: 't-doc', rev: 't-rev', due: 't-due' };
+    const items = all.filter(n => f === 'all' || n.k === f).map(n => ({ ...n, cls: cls[n.k], u: this.state.read ? '' : 'u' }));
+    const set = (x) => () => this.setState({ filter: x });
+    const on = (x) => (f === x ? 'on' : '');
+    const c = {}; ['home', 'dash', 'monthly', 'yearend', 'intake', 'clients', 'settings'].forEach(k => { c[k] = active === k ? 'on' : ''; });
+    if (role === 'owner' && active === 'home') c.dash = 'on';
+    const unread = this.state.read ? 0 : all.length;
+    return {
+      roleLabel: R[0], person: R[1], homeHref: R[2], c,
+      showHome: role !== 'owner', showDash: role === 'owner' || role === 'lead', showSettings: role === 'owner',
+      bellOpen: this.state.open, unread, hasUnread: unread > 0, items,
+      toggleBell: () => this.setState({ open: !this.state.open }),
+      readAll: () => this.setState({ read: true }),
+      f: { all: on('all'), doc: on('doc'), rev: on('rev'), due: on('due') },
+      fAll: set('all'), fDoc: set('doc'), fRev: set('rev'), fDue: set('due')
+    };
+  }
+}
+</script>
+</body>
+</html>

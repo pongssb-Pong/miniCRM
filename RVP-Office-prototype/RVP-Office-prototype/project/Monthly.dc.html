@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ตารางงานรายเดือน</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#14213D;background:#F3F5F9}
+a{color:#104683}a:hover{color:#0B3260}
+.card{background:#fff;border:1px solid #DDE3EC;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;border:2px solid #104683;background:#104683;color:#fff;box-sizing:border-box;white-space:nowrap}
+.btn:hover{background:#0B3260;color:#fff}.btn.w{background:#fff;color:#104683}.btn.w:hover{background:#EEF3FA;color:#104683}.btn.r{background:#fff;color:#A3121C;border-color:#DA1921}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.s-ok{background:#E2F3E9;color:#17633F}.s-do{background:#E4ECF7;color:#104683}.s-wait{background:#FFF0CF;color:#7A4E00}.s-late{background:#FDE5E6;color:#A3121C}.s-none{background:#EEF0F3;color:#4F5866}.s-dash{color:#6B7480;padding:4px 2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid #E6EAF0;font-size:15px;vertical-align:middle}th{font-size:13px;color:#4F5866;font-weight:600;background:#F7F9FC;line-height:1.35}
+tr.sel td{background:#EEF4FC}
+.lnk{border:0;background:none;padding:6px 0;font:inherit;font-weight:700;color:#104683;cursor:pointer;text-align:left;text-decoration:underline;min-height:40px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #C9D2DE;background:#fff;font:inherit;font-size:15px;cursor:pointer;color:#14213D}
+.chip.on{background:#104683;border-color:#104683;color:#fff}
+.mk{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;box-sizing:border-box}
+.mk.ok{background:#2E8B57;color:#fff}.mk.cur{border:3px solid #104683;color:#104683;background:#fff}.mk.todo{border:2px solid #C9D2DE;color:#6B7480;background:#fff}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh">
+  <div style="flex:1 1 248px;background:#104683"><dc-import name="Nav" active="monthly" role="owner" hint-size="100%,900px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div>
+        <h1 style="margin:0;font-size:30px">ตารางงานรายเดือน</h1>
+        <p style="margin:4px 0 0;font-size:17px;color:#4F5866">งานภาษีเดือน <b>พ.ย. 2569</b> · ทำในเดือน ธ.ค. · กดชื่อลูกค้าเพื่อทำขั้นตอนถัดไป</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn w" onClick="{{bulkBill}}">RV01 วางบิลทุกราย</button>
+        <button class="btn" onClick="{{bulkList}}">RV02 ส่งเช็คลิสต์ทุกราย</button>
+      </div>
+    </div>
+
+    <sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#E2F3E9;color:#17633F;font-weight:600">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        <span style="flex:1">{{msg}}</span>
+        <button onClick="{{closeMsg}}" style="border:0;background:none;font:inherit;color:#17633F;cursor:pointer;min-height:36px">ปิด</button>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <div class="card" style="flex:1 1 150px;padding:12px 16px"><div style="font-size:14px;color:#4F5866">เอกสารยังไม่ครบ</div><div style="font-size:28px;font-weight:700;color:#7A4E00">{{sum.doc}}</div></div>
+      <div class="card" style="flex:1 1 150px;padding:12px 16px"><div style="font-size:14px;color:#4F5866">รอรีวิว</div><div style="font-size:28px;font-weight:700;color:#7A4E00">{{sum.rev}}</div></div>
+      <div class="card" style="flex:1 1 150px;padding:12px 16px"><div style="font-size:14px;color:#4F5866">พร้อมยื่น</div><div style="font-size:28px;font-weight:700;color:#104683">{{sum.ready}}</div></div>
+      <div class="card" style="flex:1 1 150px;padding:12px 16px"><div style="font-size:14px;color:#4F5866">ยื่น ภ.ง.ด./สปส. แล้ว</div><div style="font-size:28px;font-weight:700;color:#17633F">{{sum.filed}}</div></div>
+      <div class="card" style="flex:1 1 150px;padding:12px 16px"><div style="font-size:14px;color:#4F5866">ค่าบริการค้างชำระ</div><div style="font-size:28px;font-weight:700;color:#A3121C">{{sum.fee}}</div></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+      <span style="font-size:15px;font-weight:600;margin-right:4px">ผู้รับผิดชอบ:</span>
+      <button class="chip {{fs.all}}" onClick="{{sAll}}">ทั้งหมด</button>
+      <button class="chip {{fs.a}}" onClick="{{sA}}">คุณสมชาย</button>
+      <button class="chip {{fs.b}}" onClick="{{sB}}">คุณวิภา</button>
+      <span style="width:12px"></span>
+      <button class="chip {{fp}}" onClick="{{togglePending}}">เฉพาะรายที่งานยังไม่จบ</button>
+      <span style="flex:1"></span>
+      <span style="display:flex;flex-wrap:wrap;gap:6px;font-size:13px"><span class="st s-ok">เสร็จ</span><span class="st s-do">กำลังทำ / พร้อมยื่น</span><span class="st s-wait">รอ</span><span class="st s-late">ต้องแก้ / ค้าง</span><span class="st s-none">ยังไม่เริ่ม</span></span>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <section class="card" style="flex:999 1 640px;min-width:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th style="min-width:190px">ลูกค้า</th><th>เอกสาร<br>RV02–03</th><th>บันทึกบัญชี<br>RV04</th><th>ภ.ง.ด.1,3,53<br>RV05–07</th><th>สปส.<br>RV07</th><th>ภ.พ.30<br>RV08</th><th>ส่งลูกค้า<br>RV09</th><th>ลูกค้าชำระภาษี<br>RV10</th><th>ปิดแฟ้ม<br>RV11</th><th>ค่าบริการ<br>RV01/12</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+                <tr class="{{r.sel}}">
+                  <td><button class="lnk" onClick="{{r.pick}}">{{r.name}}</button><div style="font-size:13px;color:#4F5866">{{r.staff}}</div></td>
+                  <td><span class="st {{r.doc.c}}">{{r.doc.t}}</span></td>
+                  <td><span class="st {{r.book.c}}">{{r.book.t}}</span></td>
+                  <td><span class="st {{r.pnd.c}}">{{r.pnd.t}}</span></td>
+                  <td><span class="st {{r.sso.c}}">{{r.sso.t}}</span></td>
+                  <td><span class="st {{r.vat.c}}">{{r.vat.t}}</span></td>
+                  <td><span class="st {{r.send.c}}">{{r.send.t}}</span></td>
+                  <td><span class="st {{r.pay.c}}">{{r.pay.t}}</span></td>
+                  <td><span class="st {{r.file.c}}">{{r.file.t}}</span></td>
+                  <td><span class="st {{r.fee.c}}">{{r.fee.t}}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:0;padding:12px 16px;font-size:14px;color:#4F5866">แสดง {{count}} จาก 67 ราย (ข้อมูลสมมติ)</p>
+      </section>
+
+      <aside class="card" style="flex:1 1 340px;padding:18px;display:flex;flex-direction:column;gap:12px">
+        <div>
+          <div style="font-size:14px;color:#4F5866">ขั้นตอนของลูกค้า · เดือน พ.ย.</div>
+          <h2 style="margin:2px 0 0;font-size:20px">{{cur.name}}</h2>
+          <div style="font-size:14px;color:#4F5866">ผู้ทำบัญชี {{cur.staff}} · <a href="ClientDetail.dc.html">ดูข้อมูลลูกค้า</a></div>
+        </div>
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="12">
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #EEF1F5">
+            <span class="mk {{s.mk}}">{{s.n}}</span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:15px"><b>{{s.c}}</b> {{s.t}}<div style="font-size:13px;color:#4F5866">{{s.w}} · {{s.note}}</div></div>
+              <sc-if value="{{s.isCur}}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button class="btn" onClick="{{s.go}}">{{s.btn}}</button>
+                  <sc-if value="{{s.hasAlt}}" hint-placeholder-val="{{ false }}"><button class="btn r" onClick="{{s.alt}}">{{s.altLabel}}</button></sc-if>
+                  <sc-if value="{{s.hasLink}}" hint-placeholder-val="{{ false }}"><a class="btn w" href="Intake.dc.html">เปิดฟอร์มเอกสาร</a></sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+        <button class="btn w" onClick="{{back}}" style="align-self:flex-start">ย้อนกลับ 1 ขั้น</button>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const C = [
+      ['c1', 'บจ. ทองดี เทรดดิ้ง', 'คุณสมชาย', 1, 1, 2, 0, 0, 'open'],
+      ['c2', 'บจ. ฟ้าใส ฟู้ดส์', 'คุณสมชาย', 1, 1, 4, 1, 0, 'paid'],
+      ['c3', 'หจก. รุ่งเรืองการช่าง', 'คุณวิภา', 1, 1, 2, 0, 1, 'open'],
+      ['c4', 'บจ. นาคา โลจิสติกส์', 'คุณสมชาย', 1, 1, 5, 0, 0, 'late'],
+      ['c5', 'บจ. ใบเตย ดีไซน์', 'คุณวิภา', 1, 0, 2, 0, 1, 'late'],
+      ['c6', 'บจ. สยามซอฟต์แวร์เฮาส์', 'คุณสมชาย', 1, 1, 3, 0, 0, 'open'],
+      ['c7', 'บจ. แสงทอง การพิมพ์', 'คุณวิภา', 1, 1, 5, 0, 0, 'paid'],
+      ['c8', 'บจ. เจริญยนต์ ออโต้', 'คุณสมชาย', 1, 1, 6, 0, 0, 'paid'],
+      ['c9', 'นายวีระ ใจดี (บุคคลธรรมดา)', 'คุณวิภา', 0, 0, 7, 0, 0, 'paid'],
+      ['c10', 'บจ. กรีนวัลเลย์ รีสอร์ท', 'คุณวิภา', 1, 1, 8, 0, 0, 'open'],
+      ['c11', 'บจ. ทะเลทอง ซีฟู้ด', 'คุณสมชาย', 1, 1, 9, 0, 0, 'paid'],
+      ['c12', 'บจ. วังน้ำเย็น ฟาร์ม', 'คุณวิภา', 1, 1, 11, 0, 0, 'paid']
+    ];
+    this.base = C.map(a => ({ id: a[0], name: a[1], staff: a[2], vat: !!a[3], sso: !!a[4], partial: !!a[7] }));
+    const stage = {}, fix = {}, bill = {};
+    C.forEach(a => { stage[a[0]] = a[5]; fix[a[0]] = !!a[6]; bill[a[0]] = a[8]; });
+    this.state = { stage, fix, bill, sel: 'c4', staff: 'all', pending: false, msg: '' };
+  }
+  renderVals() {
+    const S = this.state;
+    const ST = [
+      ['RV01', 'วางบิลค่าบริการรายเดือน', 'แอดมิน', 'วางบิลแล้ว'],
+      ['RV02', 'ทวงเอกสาร ส่งเช็คลิสต์', 'แอดมิน', 'ส่งเช็คลิสต์แล้ว'],
+      ['RV03', 'รับและลงทะเบียนเอกสาร', 'แอดมิน', 'เอกสารครบแล้ว'],
+      ['RV04', 'บันทึกบัญชี', 'ผู้ทำบัญชี', 'บันทึกบัญชีเสร็จ'],
+      ['RV05', 'ทำรายงานภาษีซื้อ-ขาย ร่างแบบ', 'ผู้ทำบัญชี', 'ส่งให้หัวหน้าทีมรีวิว'],
+      ['RV06', 'รีวิวภาษี', 'หัวหน้าทีม', 'ผ่านรีวิว พร้อมยื่น'],
+      ['RV07', 'ยื่น ภ.ง.ด.1, 3, 53 และ สปส.1-10', 'ผู้ทำบัญชี', 'ยื่นแล้ว'],
+      ['RV08', 'ยื่น ภ.พ.30', 'ผู้ทำบัญชี', 'ยื่นแล้ว'],
+      ['RV09', 'ส่งยอดภาษีและใบแจ้งยอดชำระให้ลูกค้า', 'แอดมิน', 'ส่งให้ลูกค้าแล้ว'],
+      ['RV10', 'ติดตามหลักฐานการชำระภาษี', 'แอดมิน', 'ลูกค้าชำระภาษีแล้ว'],
+      ['RV11', 'เก็บแฟ้ม คืนเอกสารต้นฉบับ', 'แอดมิน', 'ปิดแฟ้มแล้ว']
+    ];
+    const X = (t, c) => ({ t, c });
+    const dash = X('–', 's-dash');
+    const tax = (g, f, filedAt) => g < 4 ? dash : g === 4 ? (f ? X('ต้องแก้ไข', 's-late') : X('กำลังร่าง', 's-do')) : g === 5 ? X('รอรีวิว', 's-wait') : g < filedAt ? X('พร้อมยื่น', 's-do') : X('ยื่นแล้ว', 's-ok');
+    const cells = (b) => {
+      const g = S.stage[b.id], f = S.fix[b.id], bl = S.bill[b.id];
+      return {
+        doc: g <= 1 ? X('ยังไม่ทวง', 's-none') : g === 2 ? (b.partial ? X('ไม่ครบ', 's-late') : X('รอเอกสาร', 's-wait')) : X('ครบ', 's-ok'),
+        book: g < 3 ? dash : g === 3 ? X('กำลังทำ', 's-do') : X('เสร็จ', 's-ok'),
+        pnd: tax(g, f, 7),
+        sso: b.sso ? tax(g, f, 7) : X('ไม่มี', 's-none'),
+        vat: b.vat ? tax(g, f, 8) : X('ไม่มี', 's-none'),
+        send: g < 8 ? dash : g === 8 ? X('รอส่ง', 's-wait') : X('ส่งแล้ว', 's-ok'),
+        pay: g < 9 ? dash : g === 9 ? X('รอลูกค้าชำระ', 's-wait') : X('ชำระแล้ว', 's-ok'),
+        file: g < 10 ? dash : g === 10 ? X('รอปิดแฟ้ม', 's-wait') : X('ปิดแล้ว', 's-ok'),
+        fee: bl === 'paid' ? X('ชำระแล้ว', 's-ok') : bl === 'late' ? X('ค้างชำระ', 's-late') : g >= 1 ? X('วางบิลแล้ว', 's-do') : X('ยังไม่วางบิล', 's-none')
+      };
+    };
+    let list = this.base.filter(b => S.staff === 'all' || b.staff === S.staff);
+    if (S.pending) list = list.filter(b => S.stage[b.id] < 11 || S.bill[b.id] !== 'paid');
+    const rows = list.map(b => ({ ...b, ...cells(b), sel: b.id === S.sel ? 'sel' : '', pick: () => this.setState({ sel: b.id }) }));
+    const sum = {
+      doc: list.filter(b => S.stage[b.id] <= 2).length,
+      rev: list.filter(b => S.stage[b.id] === 5).length,
+      ready: list.filter(b => S.stage[b.id] === 6).length,
+      filed: list.filter(b => S.stage[b.id] >= 7).length,
+      fee: list.filter(b => S.bill[b.id] === 'late').length
+    };
+    const cur = this.base.find(b => b.id === S.sel) || this.base[0];
+    const g = S.stage[cur.id];
+    const setStage = (n, extra) => this.setState({ stage: { ...S.stage, [cur.id]: n }, ...(extra || {}) });
+    const steps = ST.map((s, i) => {
+      const isCur = i === g;
+      let btn = s[3], note = i < g ? 'เสร็จแล้ว' : isCur ? 'ขั้นตอนปัจจุบัน' : 'ยังไม่ถึง';
+      if (i === 7 && !cur.vat) { btn = 'ไม่ได้จด VAT ข้ามขั้นนี้'; if (i < g) note = 'ไม่ต้องยื่น'; }
+      if (i === 4 && isCur && S.fix[cur.id]) note = 'ถูกส่งกลับแก้ไข';
+      if (i === 2 && isCur && cur.partial) note = 'ได้รับแล้วบางส่วน ยังไม่ครบ';
+      return {
+        c: s[0], t: s[1], w: s[2], n: i < g ? '✓' : String(i + 1), mk: i < g ? 'ok' : isCur ? 'cur' : 'todo', note, isCur, btn,
+        hasAlt: i === 5, altLabel: 'ไม่ผ่าน ส่งกลับแก้ไข (RV05)',
+        alt: () => setStage(4, { fix: { ...S.fix, [cur.id]: true } }),
+        hasLink: i === 2 || i === 9 || i === 10,
+        go: () => setStage(i + 1, i === 4 ? { fix: { ...S.fix, [cur.id]: false } } : null)
+      };
+    });
+    const bl = S.bill[cur.id];
+    steps.push({
+      c: 'RV12', t: 'ติดตามรับชำระค่าบริการ ออกใบเสร็จ', w: 'แอดมิน', n: bl === 'paid' ? '✓' : '12', mk: bl === 'paid' ? 'ok' : bl === 'late' ? 'cur' : 'todo',
+      note: bl === 'paid' ? 'ชำระแล้ว' : bl === 'late' ? 'ค้างชำระ เกินเครดิต' : 'รอครบกำหนดตามเครดิต',
+      isCur: bl !== 'paid' && g >= 1, btn: 'รับชำระแล้ว ออกใบเสร็จ', hasAlt: false, hasLink: false,
+      go: () => this.setState({ bill: { ...S.bill, [cur.id]: 'paid' } })
+    });
+    const fs = (k) => (S.staff === k ? 'on' : '');
+    return {
+      rows, sum, count: rows.length, steps, cur,
+      msg: S.msg, hasMsg: !!S.msg, closeMsg: () => this.setState({ msg: '' }),
+      bulkBill: () => { const st = { ...S.stage }; Object.keys(st).forEach(k => { if (st[k] < 1) st[k] = 1; }); this.setState({ stage: st, msg: 'RV01 วางบิลค่าบริการเดือน ธ.ค. ให้ลูกค้า 67 ราย แล้ว ส่งทางกลุ่ม LINE และอีเมล' }); },
+      bulkList: () => { const st = { ...S.stage }; Object.keys(st).forEach(k => { if (st[k] < 2) st[k] = 2; }); this.setState({ stage: st, msg: 'RV02 ส่งเช็คลิสต์เอกสารเดือน พ.ย. ให้ลูกค้า 67 ราย แล้ว ระบบจะเตือนซ้ำวันที่ 5 และวันที่ 8' }); },
+      back: () => { if (g > 0) setStage(g - 1); },
+      fs: { all: fs('all'), a: fs('คุณสมชาย'), b: fs('คุณวิภา') },
+      sAll: () => this.setState({ staff: 'all' }), sA: () => this.setState({ staff: 'คุณสมชาย' }), sB: () => this.setState({ staff: 'คุณวิภา' }),
+      fp: S.pending ? 'on' : '', togglePending: () => this.setState({ pending: !S.pending })
+    };
+  }
+}
+</script>
+</body>
+</html>

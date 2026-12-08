@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ตั้งค่าผู้ใช้และสิทธิ์</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#14213D;background:#F3F5F9}
+a{color:#104683}a:hover{color:#0B3260}
+.card{background:#fff;border:1px solid #DDE3EC;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;border:2px solid #104683;background:#104683;color:#fff;box-sizing:border-box;white-space:nowrap}
+.btn:hover{background:#0B3260;color:#fff}.btn.w{background:#fff;color:#104683}.btn.w:hover{background:#EEF3FA;color:#104683}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.s-ok{background:#E2F3E9;color:#17633F}.s-none{background:#EEF0F3;color:#4F5866}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #E6EAF0;font-size:15px;vertical-align:middle}th{font-size:14px;color:#4F5866;font-weight:600;background:#F7F9FC}
+.tb{min-height:48px;padding:0 18px;border:0;border-bottom:4px solid transparent;background:none;font:inherit;font-size:17px;font-weight:600;cursor:pointer;color:#4F5866}
+.tb.on{color:#104683;border-bottom-color:#DA1921}
+.pm{min-width:96px;min-height:40px;border-radius:999px;border:2px solid #C9D2DE;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#4F5866;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pm.on{background:#E2F3E9;border-color:#2E8B57;color:#17633F}
+.sw{width:56px;height:32px;border-radius:16px;border:0;background:#C9D2DE;position:relative;cursor:pointer;padding:0}
+.sw.on{background:#2E8B57}
+.sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff}
+.sw.on span{left:28px}
+.fld{min-height:40px;padding:0 8px;border-radius:8px;border:2px solid #C9D2DE;font:inherit;font-size:15px;background:#fff;color:#14213D}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh">
+  <div style="flex:1 1 248px;background:#104683"><dc-import name="Nav" active="settings" role="owner" hint-size="100%,900px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div>
+        <h1 style="margin:0;font-size:30px">ตั้งค่าผู้ใช้และสิทธิ์</h1>
+        <p style="margin:4px 0 0;font-size:17px;color:#4F5866">เฉพาะเจ้าของสำนักงานเท่านั้นที่เห็นหน้านี้</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn w">+ เพิ่มผู้ใช้</button>
+        <button class="btn" onClick="{{save}}">บันทึกการเปลี่ยนแปลง</button>
+      </div>
+    </div>
+    <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="padding:12px 16px;border-radius:12px;background:#E2F3E9;color:#17633F;font-weight:600">บันทึกแล้ว เมนูทางซ้ายของพนักงานจะเปลี่ยนตามสิทธิ์ใหม่เมื่อเข้าระบบครั้งถัดไป</div>
+    </sc-if>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #DDE3EC">
+      <button class="tb {{t.users}}" onClick="{{gUsers}}">ผู้ใช้งาน (7)</button>
+      <button class="tb {{t.perm}}" onClick="{{gPerm}}">สิทธิ์ตามตำแหน่ง</button>
+    </div>
+
+    <sc-if value="{{isUsers}}" hint-placeholder-val="{{ true }}">
+      <section class="card" style="overflow:hidden">
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>อีเมลเข้าระบบ</th><th>ลูกค้าที่ดูแล</th><th>เปิดใช้งาน</th></tr></thead>
+          <tbody>
+            <sc-for list="{{users}}" as="u" hint-placeholder-count="7">
+              <tr>
+                <td><b>{{u.name}}</b></td>
+                <td><select class="fld" value="{{u.role}}" onChange="{{u.setRole}}" aria-label="ตำแหน่งของ {{u.name}}">
+                  <option value="เจ้าของสำนักงาน">เจ้าของสำนักงาน</option><option value="ผู้สอบบัญชี (CPA)">ผู้สอบบัญชี (CPA)</option><option value="หัวหน้าทีม">หัวหน้าทีม</option><option value="ผู้ทำบัญชี">ผู้ทำบัญชี</option><option value="แอดมิน / แมสเซนเจอร์">แอดมิน / แมสเซนเจอร์</option>
+                </select></td>
+                <td style="font-size:14px">{{u.email}}</td>
+                <td>{{u.clients}}</td>
+                <td><button class="sw {{u.on}}" onClick="{{u.toggle}}" aria-label="เปิดใช้งาน {{u.name}}" aria-pressed="{{u.pressed}}"><span></span></button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isPerm}}" hint-placeholder-val="{{ false }}">
+      <section class="card" style="overflow:hidden">
+        <p style="margin:0;padding:14px 16px;font-size:15px;color:#4F5866">กดที่ช่องเพื่อเปิดหรือปิดสิทธิ์ · ตั้งตามผู้รับผิดชอบแต่ละขั้นใน FlowChart</p>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th style="min-width:260px">สิทธิ์</th><th>เจ้าของ</th><th>CPA</th><th>หัวหน้าทีม</th><th>ผู้ทำบัญชี</th><th>แอดมิน</th></tr></thead>
+          <tbody>
+            <sc-for list="{{perms}}" as="p" hint-placeholder-count="10">
+              <tr>
+                <td><div style="font-weight:600">{{p.t}}</div><div style="font-size:13px;color:#4F5866">{{p.rv}}</div></td>
+                <sc-for list="{{p.cells}}" as="c" hint-placeholder-count="5">
+                  <td><button class="pm {{c.on}}" onClick="{{c.toggle}}" aria-pressed="{{c.pressed}}">{{c.label}}</button></td>
+                </sc-for>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table></div>
+      </section>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const P = [
+      ['ดูแดชบอร์ดเจ้าของ', 'ภาพรวมทุกเช้า', [1, 0, 1, 0, 0]],
+      ['ดูข้อมูลลูกค้าทั้งหมด', 'ไม่ใช่เฉพาะลูกค้าที่ตัวเองดูแล', [1, 1, 1, 0, 1]],
+      ['เพิ่ม / แก้ไขข้อมูลลูกค้า', 'ผู้ติดต่อ บริการ ผู้รับผิดชอบ', [1, 0, 1, 0, 1]],
+      ['บันทึกรับ-ส่งเอกสาร', 'RV02, RV03, RV09–RV11, RV13, RV17, RV19, RV22', [1, 0, 1, 1, 1]],
+      ['วางบิลและรับชำระค่าบริการ', 'RV01, RV12, RV13, RV22', [1, 0, 0, 0, 1]],
+      ['บันทึกบัญชีและร่างแบบภาษี / ปิดงบ', 'RV04, RV05, RV14', [1, 0, 1, 1, 0]],
+      ['ยื่นแบบภาษีและงบการเงิน', 'RV07, RV08, RV20, RV21', [1, 0, 1, 1, 0]],
+      ['รีวิวภาษีและอนุมัติงบ', 'RV06, RV15', [1, 0, 1, 0, 0]],
+      ['ตรวจสอบบัญชีและลงนามงบ', 'RV16, RV18', [0, 1, 0, 0, 0]],
+      ['ดูยอดค่าบริการค้างชำระ', 'รายงานการเงินของสำนักงาน', [1, 0, 0, 0, 1]],
+      ['ตั้งค่าผู้ใช้และสิทธิ์', 'หน้านี้', [1, 0, 0, 0, 0]]
+    ];
+    const perm = {}; P.forEach((p, i) => p[2].forEach((v, j) => { perm[i + '-' + j] = !!v; }));
+    this.P = P;
+    this.state = { tab: 'users', saved: false, perm,
+      users: [
+        ['คุณรัชนี', 'เจ้าของสำนักงาน', 'ratchanee@example.com', 'ทั้งหมด 67'],
+        ['คุณประเสริฐ', 'ผู้สอบบัญชี (CPA)', 'prasert@example.com', 'งานสอบบัญชี 62'],
+        ['คุณอรุณ', 'หัวหน้าทีม', 'arun@example.com', 'ทั้งหมด 67'],
+        ['คุณสมชาย', 'ผู้ทำบัญชี', 'somchai@example.com', '34'],
+        ['คุณวิภา', 'ผู้ทำบัญชี', 'wipa@example.com', '33'],
+        ['คุณมาลี', 'แอดมิน / แมสเซนเจอร์', 'malee@example.com', 'ทั้งหมด 67'],
+        ['คุณเอก', 'แอดมิน / แมสเซนเจอร์', 'ake@example.com', 'งานรับ-ส่งเอกสาร']
+      ].map(u => ({ name: u[0], role: u[1], email: u[2], clients: u[3], active: true })) };
+  }
+  renderVals() {
+    const S = this.state;
+    const users = S.users.map((u, i) => ({ ...u, on: u.active ? 'on' : '', pressed: u.active ? 'true' : 'false',
+      toggle: () => { const a = [...S.users]; a[i] = { ...u, active: !u.active }; this.setState({ users: a, saved: false }); },
+      setRole: (e) => { const a = [...S.users]; a[i] = { ...u, role: e.target.value }; this.setState({ users: a, saved: false }); } }));
+    const perms = this.P.map((p, i) => ({ t: p[0], rv: p[1], cells: [0, 1, 2, 3, 4].map(j => { const k = i + '-' + j; const on = S.perm[k];
+      return { on: on ? 'on' : '', pressed: on ? 'true' : 'false', label: on ? '✓ ได้' : 'ไม่ได้', toggle: () => this.setState({ perm: { ...S.perm, [k]: !on }, saved: false }) }; }) }));
+    return {
+      t: { users: S.tab === 'users' ? 'on' : '', perm: S.tab === 'perm' ? 'on' : '' },
+      isUsers: S.tab === 'users', isPerm: S.tab === 'perm',
+      gUsers: () => this.setState({ tab: 'users' }), gPerm: () => this.setState({ tab: 'perm' }),
+      users, perms, saved: S.saved, save: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

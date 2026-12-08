@@ -1,0 +1,11 @@
+{
+  "name": "mini-crm-workspace",
+  "private": true,
+  "description": "ทางลัดให้รันแอป rvp-office จากโฟลเดอร์นี้ได้",
+  "scripts": {
+    "dev": "npm --prefix rvp-office run dev",
+    "build": "npm --prefix rvp-office run build",
+    "start": "npm --prefix rvp-office run start",
+    "install-app": "npm --prefix rvp-office install"
+  }
+}
