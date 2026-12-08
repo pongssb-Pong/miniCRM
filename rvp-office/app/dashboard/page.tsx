@@ -34,7 +34,7 @@ export default function DashboardPage() {
     <AppShell role="owner" active="dash">
       <div className="page-head">
         <div>
-          <h1>อรุณสวัสดิ์ คุณรัชนี</h1>
+          <h1>อรุณสวัสดิ์ น้องๆ</h1>
           <p>วันจันทร์ที่ 7 ธันวาคม 2569 · งานภาษีเดือน พ.ย. 2569 · ลูกค้าทั้งหมด 67 ราย</p>
         </div>
         <Link className="btn w" href={R.monthly}>เปิดตารางงานรายเดือน</Link>
